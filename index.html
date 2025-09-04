@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lista Chá de Panela</title>
+  <link rel="stylesheet" href="styleHome.css"> 
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+</head>
+<body>
+  <div id="conteinerPrincipal">
+    <br>
+    <h1>Chá de Panela - Vinicius e Andrya</h1>
+
+    <p id="littleLetter">
+      Olá, que maravilha que você vai poder estar conosco nesse dia tão memorável. Nós louvamos a Deus pelo que Ele têm feito e por você poder ser parte disso. Abaixo está um pequeno formulário que nos ajudará a organizar a logística desse maravilhoso evento.
+    </p>
+
+    <br><br>
+
+    <label id="nameTitle" for="nameBox">Seu nome:</label>
+    <input type="text" id="nameBox" name="nome" />
+    <br><br><br>
+
+    <h2 id="chooseAGift">Escolha um presente:</h2>
+    <select id="listaItens">
+      <option value="">-- Selecione um item --</option>
+      <!-- Items will be loaded dynamically -->
+    </select>
+    <br><br><br><br>
+
+    <button onclick="confirmarPresente()"><b>Confirmar</b></button>
+
+    <script>
+      // Google Sheets URL
+      const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQTjWhu7Wle5MtjyGNVwJlcR3GnO0sNNf2SdW7dpqjZVm73denWE73CzVEM7XdFpZaiM5-9HVWg3O3h/pub?gid=0&single=true&output=csv";
+      
+      // All possible gifts with their values
+      const ALL_GIFTS = [
+        {value: "jogo-de-talheres", text: "Jogo de Talheres"},
+        {value: "liquidificador", text: "Liquidificador"},
+        {value: "sanduicheira", text: "Sanduicheira"},
+        {value: "airfryer", text: "AirFryer"},
+        {value: "panela-eletrica", text: "Panela Elétrica"},
+        {value: "jogo-de-jantar", text: "Jogo de Jantar"},
+        {value: "formas-de-aluminio", text: "Formas de Alumínio"},
+        {value: "potes-diversos", text: "Potes Diversos"},
+        {value: "jogo-de-cafe", text: "Jogo de Café"},
+        {value: "jogo-de-copos", text: "Jogo de Copos"},
+        {value: "jogo-de-taças", text: "Jogo de Taças"},
+        {value: "fruteira", text: "Fruteira"},
+        {value: "jarras-de-suco-ou-agua", text: "Jarras de Suco ou água"},
+        {value: "panela-de-pressão", text: "Panela de Pressão"},
+        {value: "jogo-de-pratos", text: "Jogo de Pratos"},
+        {value: "jogo-de-panelas-antiaderente", text: "Jogo de Panelas Antiaderente"},
+        {value: "faqueiro", text: "Faqueiro"},
+        {value: "panos-de-prato", text: "Panos de Prato"},
+        {value: "lencol-elastico", text: "Lençóis de elástico"},
+        {value: "jogo-cama", text: "Jogo de cama"},
+        {value: "caixa-organizadora-grande", text: "Caixa organizadora (grande)"},
+        {value: "jogo-de-colheres", text: "Jogo de Colheres"},
+        {value: "manta-sofa", text: "Manta para sofá"},
+        {value: "jogo-toalha", text: "Jogo de toalha"},
+        {value: "cesto-roupa-grande", text: "Cesto de roupa (grande)"},
+        {value: "lixeira-banheiro-inox", text: "Lixeira de banheiro inox"},
+        {value: "kit-3-almofadas-linho", text: "Kit 3 almofadas (linho/off white)"},
+        {value: "frigideira-pequena", text: "Frigideira pequena antiaderente"},
+        {value: "kit-descanso-panela", text: "Kit descanso de panela"},
+        {value: "jogo-peneiras-branco", text: "Jogo de peneiras (branco)"},
+        {value: "jogo-panelas-tramontina", text: "Jogo de panelas Tramontina"},
+        {value: "pipoqueira", text: "Pipoqueira (panela)"},
+        {value: "kit-cabide-madeira", text: "Kit cabide madeira"},
+        {value: "cobertor-casal", text: "Cobertor casal"},
+        {value: "porta-papel-toalha", text: "Porta papel toalha"},
+        {value: "kit-2-travesseiros", text: "Kit 2 travesseiros"},
+        {value: "potes-vidro", text: "Potes de vidro"},
+        {value: "bule-cha-cafe", text: "Bule de chá / café"},
+        {value: "ferro-passar-roupa", text: "Ferro de passar roupa"},
+        {value: "ralador-triturador", text: "Ralador / triturador"},
+        {value: "test", text: "test"}   
+      ];
+
+      // Load gifts and remove already selected ones
+      async function loadGifts() {
+        const select = document.getElementById("listaItens");
+        
+        try {
+          // Clear existing options except the first one
+          while (select.options.length > 1) {
+            select.remove(1);
+          }
+          
+          // Get already selected gifts from Google Sheets
+          const response = await fetch(SHEET_URL);
+          const csv = await response.text();
+          const lines = csv.split('\n').slice(1); // Skip header
+          
+          const selectedGifts = new Set();
+          for (const line of lines) {
+            const parts = line.split(',');
+            if (parts.length > 1) {
+              const gift = parts[1].trim().toLowerCase();
+              if (gift) selectedGifts.add(gift);
+            }
+          }
+          
+          // Add available gifts to dropdown
+          for (const gift of ALL_GIFTS) {
+            const giftTextLower = gift.text.toLowerCase();
+            if (!Array.from(selectedGifts).some(selected => selected.includes(giftTextLower) || giftTextLower.includes(selected))) {
+              const option = new Option(gift.text, gift.value);
+              select.add(option);
+            }
+          }
+        } catch (error) {
+          console.error("Error loading gifts:", error);
+          // Fallback: load all gifts if sheet can't be loaded
+          for (const gift of ALL_GIFTS) {
+            const option = new Option(gift.text, gift.value);
+            select.add(option);
+          }
+        }
+      }
+
+      // Initialize page
+      window.addEventListener("DOMContentLoaded", () => {
+        loadGifts();
+      });
+
+      // Confirm gift selection
+      async function confirmarPresente() {
+        const nome = document.getElementById('nameBox').value.trim();
+        const select = document.getElementById('listaItens');
+        const index = select.selectedIndex;
+
+        if (!nome) {
+          alert("Por favor, digite seu nome.");
+          return;
+        }
+
+        if (index <= 0) {
+          alert("Por favor, selecione um presente.");
+          return;
+        }
+
+        const item = select.options[index].text;
+        const value = select.options[index].value;
+
+        // Remove item immediately from dropdown
+        select.remove(index);
+        
+        // Send to Google Sheets
+        const url = "https://api.sheetmonkey.io/form/f5bMT3eAtqPMPfQz51FLuq";
+
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: `nome=${encodeURIComponent(nome)}&item=${encodeURIComponent(item)}`
+          });
+
+          if (response.ok) {
+            window.location.href = `confirmado.html?item=${encodeURIComponent(item)}&nome=${encodeURIComponent(nome)}`;
+          } else {
+            alert("Erro ao salvar, tente novamente.");
+            // Reload gifts if there was an error
+            loadGifts();
+          }
+        } catch (error) {
+          alert("Erro de conexão com o servidor.");
+          console.error(error);
+          // Reload gifts if there was an error
+          loadGifts();
+        }
+      }
+    </script>
+    <br><br><br>
+  </div>
+</body>
+</html>
